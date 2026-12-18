@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="iCAUR Training">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b2838">
+<title>iCAUR – Huyền Vũ Đào Tạo (V23 BEV &amp; V27 EREV)</title>
+<style>
+  :root{
+    --navy:#1b2838; --navy2:#26374b; --blue:#1f4e79; --blue-soft:#e8f0f8;
+    --line:#d8dee6; --bg:#f3f5f8; --row:#f8fafc; --text:#1d2733; --muted:#5b6775;
+    --v23:#0f766e; --v23bg:#e6f6f4;
+    --v27:#9a5b00; --v27bg:#fef3dc;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;height:100dvh;overflow:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--text);background:var(--bg);display:flex;flex-direction:column;
+  }
+  header{
+    background:var(--navy);color:#fff;
+    padding:calc(12px + var(--safe-top)) 16px 12px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    flex-shrink:0;
+  }
+  header h1{margin:0;font-size:18px;letter-spacing:.2px;line-height:1.25}
+  header .sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{
+    border:1px solid #475b70;background:transparent;color:#e2e8f0;
+    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;
+    cursor:pointer;font-family:inherit;touch-action:manipulation;
+  }
+  .tab.active{background:#fff;color:var(--navy);border-color:#fff}
+  main{flex:1;display:flex;min-height:0;position:relative}
+  aside{
+    width:400px;min-width:290px;background:#fff;border-right:1px solid var(--line);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .search{padding:10px 12px;border-bottom:1px solid var(--line);flex-shrink:0}
+  .search input{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;
+    font-size:16px;font-family:inherit;background:#f8fafc;outline:none;
+  }
+  .search input:focus{border-color:var(--blue);background:#fff}
+  .listhead{display:flex;background:var(--navy2);color:#fff;font-weight:600;font-size:12.5px;flex-shrink:0}
+  .listhead div{padding:8px 12px}
+  .listhead .c1{width:98px;text-align:center;border-right:1px solid #3a4f66}
+  ul#list{
+    list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;
+    -webkit-overflow-scrolling:touch;padding-bottom:var(--safe-bot);
+  }
+  ul#list li{
+    display:flex;border-bottom:1px solid var(--line);cursor:pointer;
+    transition:background .12s;min-height:60px;touch-action:manipulation;
+  }
+  ul#list li:nth-child(odd){background:var(--row)}
+  ul#list li:hover{background:#e6eef7}
+  ul#list li.active{background:var(--blue);color:#fff}
+  ul#list li .code{
+    width:98px;flex-shrink:0;font-weight:700;font-size:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:10px 6px;border-right:1px solid var(--line);text-align:center;gap:4px;
+  }
+  ul#list li .mtag{font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:700}
+  .mtag.v23{background:var(--v23bg);color:var(--v23)}
+  .mtag.v27{background:var(--v27bg);color:var(--v27)}
+  ul#list li.active .mtag{background:rgba(255,255,255,.22);color:#fff}
+  ul#list li .name{padding:10px 12px;font-size:14px;line-height:1.38;flex:1;display:flex;flex-direction:column;justify-content:center}
+  ul#list li .grp{font-size:11.5px;color:var(--muted);display:block;margin-top:3px}
+  ul#list li.active .grp{color:#dbeafe}
+  section#detail{
+    flex:1;overflow-y:auto;padding:24px 32px;
+    -webkit-overflow-scrolling:touch;min-height:0;
+  }
+  .mobile-back-bar{display:none}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;max-width:960px;box-shadow:0 1px 4px rgba(0,0,0,.05);
+  }
+  .card .top{background:var(--blue);color:#fff;padding:18px 22px}
+  .card .top.v23{background:var(--v23)}
+  .card .top.v27{background:#7c4d00}
+  .card .top .meta{font-size:12px;opacity:.92;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .card .top h2{margin:10px 0 0;font-size:20px;line-height:1.35}
+  .field{padding:16px 22px;border-top:1px solid var(--line)}
+  .field:first-of-type{border-top:none}
+  .label{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.6px;margin-bottom:8px}
+  .val{font-size:15.5px;line-height:1.6}
+  .val ul{margin:0;padding-left:19px}
+  .val ul li{padding:4px 0;font-size:15px}
+  .script-box{background:var(--blue-soft);border-left:4px solid var(--blue);padding:12px 15px;border-radius:4px;font-size:15px;line-height:1.55}
+  .note-box{background:#fff8e6;border-left:4px solid #d97706;padding:10px 14px;border-radius:4px;font-size:14.5px;color:#5c3d00;line-height:1.5}
+  .chip{display:inline-block;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+  .nav{
+    display:flex;gap:10px;margin-top:16px;max-width:960px;align-items:center;flex-wrap:wrap;
+    padding-bottom:calc(16px + var(--safe-bot));
+  }
+  .nav button{
+    padding:11px 16px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--text);
+    touch-action:manipulation;
+  }
+  .nav button:hover:not(:disabled){background:var(--blue-soft)}
+  .nav button:disabled{opacity:.38;cursor:default}
+  .nav .copy-btn{margin-left:auto;background:var(--navy);color:#fff;border-color:var(--navy)}
+  .hint{
+    color:var(--muted);font-size:12px;padding:8px 12px calc(8px + var(--safe-bot));
+    border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-shrink:0;background:#fff;
+  }
+
+  /* ===== MOBILE (iPhone & Android) ===== */
+  @media (max-width:820px){
+    header{padding:calc(10px + var(--safe-top)) 14px 10px}
+    header h1{font-size:16px}
+    header .sub{display:none}
+    .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .tab{padding:8px 6px;font-size:12.5px;text-align:center}
+    aside{width:100%;min-width:0;border-right:none;flex:1}
+    section#detail{
+      position:absolute;inset:0;width:100%;height:100%;
+      background:var(--bg);padding:0;
+      display:none;flex-direction:column;z-index:20;
+    }
+    body.show-detail section#detail{display:flex}
+    body.show-detail aside{display:none}
+    .mobile-back-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      background:#fff;border-bottom:1px solid var(--line);
+      padding:8px 12px;flex-shrink:0;gap:10px;
+    }
+    .back-btn{
+      border:none;background:var(--blue-soft);color:var(--blue);
+      font-weight:700;font-size:14px;padding:8px 12px;border-radius:8px;
+      cursor:pointer;font-family:inherit;touch-action:manipulation;
+    }
+    .pos-badge{font-size:12.5px;color:var(--muted);font-weight:600}
+    .detail-scroll{
+      flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:12px 12px 18px;
+    }
+    .card{border-radius:10px}
+    .card .top{padding:15px 16px}
+    .card .top h2{font-size:18px}
+    .field{padding:14px 16px}
+    .nav{
+      margin-top:0;padding:10px 12px calc(10px + var(--safe-bot));
+      background:#fff;border-top:1px solid var(--line);flex-shrink:0;
+      display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:none;
+    }
+    .nav .copy-btn{grid-column:1 / -1;margin-left:0;text-align:center}
+    .hint .kbd-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>HUYỀN VŨ ĐÀO TẠO – iCAUR (V23 &amp; V27)</h1>
+    <div class="sub">Tài liệu sản phẩm V23 BEV (42 tr.) &amp; V27 EREV (74 tr.) — Hỗ trợ iPhone, Android &amp; Windows</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-model="all">Tất cả (34)</button>
+    <button class="tab" data-model="iCAUR V23">V23 (19)</button>
+    <button class="tab" data-model="iCAUR V27">V27 (15)</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="search"><input id="q" type="search" placeholder="Tìm mã mục, thông số, tính năng..." enterkeyhint="search"></div>
+    <div class="listhead"><div class="c1">Mã mục</div><div>Nội dung chuyên đề</div></div>
+    <ul id="list"></ul>
+    <div class="hint">
+      <span class="kbd-hint">Dùng phím ↑ ↓ để chuyển mục</span>
+      <span id="count-lbl"></span>
+    </div>
+  </aside>
+  <section id="detail"></section>
+</main>
+<script>
+const DATA = [
+  {
+    "code": "V23-01",
+    "model": "iCAUR V23",
+    "group": "01. Thương hiệu iCAUR",
+    "page": "V23 PDF tr.2–5",
+    "title": "Giới thiệu thương hiệu iCAUR, Tầm nhìn & Dải sản phẩm",
+    "summary": "Thông điệp: Chinh phục trái tim người trẻ và những người luôn giữ tâm hồn trẻ trung bằng iCAUR. Khẩu hiệu: CLASSIC NEVER FADES – GIÁ TRỊ CỔ ĐIỂN KHÔNG BAO GIỜ PHAI NHẠT.",
+    "bullets": [
+      "Định vị: Thương hiệu di chuyển năng lượng mới cao cấp, lấy thiết kế và công nghệ làm động lực phát triển.",
+      "Sứ mệnh: Mang đến trải nghiệm di chuyển tự do hơn, thú vị hơn và đáng tin cậy hơn thông qua thiết kế trường tồn vượt thời gian và công nghệ thông minh.",
+      "Giá trị cốt lõi: Lấy người dùng làm trung tâm | Dẫn dắt bằng thiết kế | Đổi mới sáng tạo là ưu tiên hàng đầu | An toàn là giá trị cốt lõi.",
+      "Dải sản phẩm: City Tech (03, 03T... – Người khám phá đô thị), Style Off-Road (V21, V23, V25, V27... – Sang trọng phổ thông), Moonscape (X27... – Tư duy sáng tạo).",
+      "Nền tảng công nghệ: i-AWD (hệ dẫn động 4 bánh điện thông minh), Golden REEV + EV + HEV."
+    ],
+    "script": "iCAUR hướng tới những người dùng đề cao thiết kế vượt thời gian, công nghệ tinh tế và hệ sinh thái phát triển bền vững.",
+    "note": "Thẩm mỹ – Hợp tác – Hệ sinh thái; Phong cách sống | Hệ sinh thái | Đồng sáng tạo."
+  },
+  {
+    "code": "V23-1.1",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.8",
+    "title": "Ngoại thất – Thiết kế SUV địa hình dáng hộp (Boxy) cổ điển",
+    "summary": "Thiết kế dáng hộp đặc trưng của dòng xe địa hình off-road, kế thừa cảm hứng từ GAZ (Liên Xô) và Willys (Mỹ).",
+    "bullets": [
+      "Cụm đèn pha tròn mang phong cách hoài cổ, kết hợp đường nét góc cạnh, dứt khoát.",
+      "Giao thoa giữa vẻ đẹp cơ khí mạnh mẽ của xe địa hình huyền thoại và tính ứng dụng hiện đại."
+    ],
+    "script": "iCAUR V23 được phát triển trên nền tảng SUV địa hình dáng hộp cổ điển, khơi gợi cảm giác hoài niệm ngay từ ánh nhìn đầu tiên.",
+    "note": "Từ khóa: Phong cách | Tiện nghi | Thú vị."
+  },
+  {
+    "code": "V23-1.2",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.9",
+    "title": "Ngoại thất – Kích thước tổng thể",
+    "summary": "Kích thước tổng thể D × R × C: 4220 × 1915 × 1845 mm.",
+    "bullets": [
+      "Chiều dài: 4220 mm",
+      "Chiều rộng: 1915 mm",
+      "Chiều cao: 1845 mm",
+      "Khoang cabin rộng rãi, mang đến sự thoải mái trên mọi hành trình."
+    ],
+    "script": "Thông số gọn gàng khi đi phố nhưng vẫn bề thế và rộng rãi bên trong.",
+    "note": ""
+  },
+  {
+    "code": "V23-1.3",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.10",
+    "title": "Ngoại thất – Tỷ lệ cao/rộng 0.96",
+    "summary": "Thân xe cao ráo, gọn gàng với tỷ lệ cao/rộng đạt 0.96, gợi liên tưởng đến Jeep Wrangler.",
+    "bullets": [
+      "Cân bằng giữa thẩm mỹ thiết kế hình khối vuông vức và tính thực dụng off-road.",
+      "Tối ưu hóa khả năng bố trí không gian nội thất và tạo diện mạo bề thế."
+    ],
+    "script": "So với SUV đô thị thông thường, tỷ lệ cao/rộng 0.96 của V23 giúp thích ứng tự tin hơn trên địa hình ngoại ô phức tạp.",
+    "note": "Chiều cao 1845 mm / rộng 1915 mm ≈ 0.96."
+  },
+  {
+    "code": "V23-1.4",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.11",
+    "title": "Ngoại thất – Thiết kế cụm đèn pha",
+    "summary": "Đèn pha tối giản, kinh điển, công nghệ – đèn tròn cổ điển tái hiện theo ngôn ngữ hiện đại.",
+    "bullets": [
+      "Thiết kế dễ nhận diện, hài hòa với hình khối vuông vức đặc trưng của thân xe.",
+      "Tạo dấu ấn vừa hoài cổ vừa đậm chất tương lai."
+    ],
+    "script": "Cụm đèn pha tròn trên iCAUR V23 theo đuổi phong cách tối giản kết hợp yếu tố công nghệ hiện đại.",
+    "note": ""
+  },
+  {
+    "code": "V23-1.5",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.12",
+    "title": "Ngoại thất – Cần gạt mưa lộ cơ cấu & Nắp ca-pô cố định",
+    "summary": "Cần gạt mưa lộ cơ cấu bằng thanh liên kết kim loại; nắp ca-pô cố định thiết kế sáng tạo.",
+    "bullets": [
+      "Bên trái nắp ca-pô: Cổng châm nước rửa kính chắn gió tiện dụng.",
+      "Bên phải nắp ca-pô: Điểm kết nối mở rộng, phục vụ lắp đặt phụ kiện (ví dụ đèn chiếu sáng phụ)."
+    ],
+    "script": "Thiết kế nắp ca-pô cố định nhấn mạnh phong cách khỏe khoắn, đồng thời mở ra không gian tùy biến cá nhân hóa.",
+    "note": ""
+  },
+  {
+    "code": "V23-1.6",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.13",
+    "title": "Ngoại thất – Mâm xe và lốp xe (19–21 inch)",
+    "summary": "Trang bị mâm 19–21 inch, cấu hình cao cấp ngay từ ban đầu.",
+    "bullets": [
+      "Lốp bản rộng 255 mm (19\"): 255/55 R19 (bản 401 km).",
+      "Lốp bản rộng 265 mm (21\"): 265/45 R21 (bản 501 km)."
+    ],
+    "script": "Bộ lốp xe cỡ lớn tựa như đôi 'giày địa hình offroad', vừa thẩm mỹ bề thế vừa tăng khả năng thích ứng địa hình đa dạng.",
+    "note": ""
+  },
+  {
+    "code": "V23-1.7",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Thiết kế vượt thời gian",
+    "page": "V23 PDF tr.14",
+    "title": "Ngoại thất – Đuôi xe & cụm 'Ba lô' tích hợp",
+    "summary": "Bố cục thiết kế bất đối xứng, đuôi xe thẳng đứng kèm cụm 'ba lô' nhỏ gọn tích hợp đèn phanh và camera lùi.",
+    "bullets": [
+      "Đèn phanh trên cao lấy cảm hứng khối Lego.",
+      "Đèn hậu trong suốt tối giản, đậm chất công nghệ.",
+      "Cụm 'ba lô' gợi liên tưởng chiếc máy tính bảng iPad đặt thẳng đứng."
+    ],
+    "script": "Tổng thể đuôi xe giúp iCAUR V23 dễ dàng nhận diện từ xa, vừa thời trang vừa chắc chắn.",
+    "note": ""
+  },
+  {
+    "code": "V23-2.1",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Nội thất & Mở rộng tự do",
+    "page": "V23 PDF tr.15",
+    "title": "Nội thất – Bố trí không gian & tỷ lệ tận dụng 67.73%",
+    "summary": "Phòng khách di động với tỷ lệ khai thác không gian theo trục X đạt 67.73% (so với Tank 300 là 64.9%).",
+    "bullets": [
+      "Chiều dài cơ sở lớn kết hợp trần xe cao, bảng táp-lô thu gọn tối đa.",
+      "Khoảng để chân hàng ghế sau rộng rãi, có thể bắt chéo chân dễ dàng.",
+      "Khoảng trống trần rộng rãi khoảng 2.5 nắm tay."
+    ],
+    "script": "Tỷ lệ khai thác không gian 67.73% hạn chế tối đa diện tích lãng phí, mang lại sự thoải mái vượt trội trong thân xe gọn gàng.",
+    "note": ""
+  },
+  {
+    "code": "V23-2.2",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Nội thất & Mở rộng tự do",
+    "page": "V23 PDF tr.16",
+    "title": "Nội thất – Tư thế ngồi cao 900 mm",
+    "summary": "Vị trí ngồi cao 900 mm, trần cao và đường viền kính thấp.",
+    "bullets": [
+      "Tạo cảm giác thoáng đãng và tầm nhìn bao quát mặt đường phía trước cũng như cảnh quan xung quanh.",
+      "Màn hình dễ thao tác."
+    ],
+    "script": "Tư thế ngồi cao mở rộng tầm nhìn, giúp người lái tự tin chủ động làm chủ hành trình.",
+    "note": ""
+  },
+  {
+    "code": "V23-2.3",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Nội thất & Mở rộng tự do",
+    "page": "V23 PDF tr.17–19",
+    "title": "Nội thất – Khoang lái phân vùng, bệ tỳ tay hai tầng & ghế linh hoạt",
+    "summary": "Chức năng, màu sắc và chất liệu phân vùng rõ ràng; kết hợp nút bấm vật lý và màn hình cảm ứng lớn.",
+    "bullets": [
+      "Mặt táp-lô phẳng, công tắc gạt vật lý, cửa gió dạng gạt màu vàng nổi bật, núm chỉnh âm lượng và điều hòa.",
+      "Bệ tỳ tay hai tầng: phân khối dạng ma trận, tích hợp chức năng, tỳ tay êm ái, dễ điều khiển.",
+      "Bố trí ghế linh hoạt cho 5 người (có dây đai an toàn vị trí thứ năm); tỳ tay hai bên kiểu sofa êm ái, cột D kín.",
+      "Hàng ghế sau gập phẳng hoàn toàn tạo khoang chứa đồ cực lớn."
+    ],
+    "script": "Cả bốn ghế chính như những chiếc sofa lớn, đệm độ cứng vừa phải giúp không mỏi lưng trên hành trình dài.",
+    "note": ""
+  },
+  {
+    "code": "V23-EXP",
+    "model": "iCAUR V23",
+    "group": "02. Phong cách – Nội thất & Mở rộng tự do",
+    "page": "V23 PDF tr.20–24",
+    "title": "Mở rộng tự do – Điều khiển giọng nói, điểm lắp thiết bị & độ xe",
+    "summary": "Trang bị nhiều điểm lắp đặt thiết bị thông minh khắp xe, hỗ trợ cá nhân hóa phong cách Mecha, Retro, decal và sơn xe.",
+    "bullets": [
+      "Điều khiển giọng nói thiết bị thông minh (sản phẩm hệ sinh thái bán riêng; tùy theo thị trường).",
+      "Điểm lắp đặt thiết bị thông minh trên táp-lô phía ghế lái, giá đỡ điện thoại, tay nắm trước/sau.",
+      "Mâm xe tùy chọn và phụ kiện hệ sinh thái cao cấp.",
+      "Các mẫu xe độ thực tế (Mecha, Retro...) và mẫu dán decal/sơn xe."
+    ],
+    "script": "Dù lắp thêm đèn trợ sáng off-road hay biến khoang xe thành căn cứ cắm trại, V23 cho phép tùy biến không giới hạn.",
+    "note": "Lưu ý: Thiết bị thông minh & phụ kiện hệ sinh thái bán riêng, tùy thị trường."
+  },
+  {
+    "code": "V23-COMF-1",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.26–27",
+    "title": "Khung gầm tinh chỉnh thể thao & Dẫn động 4 bánh điện thông minh",
+    "summary": "Treo trước MacPherson + treo sau đa liên kết 5 điểm; kiểm soát vector lực 5 hướng; AWD điện thông minh.",
+    "bullets": [
+      "Treo trước MacPherson phản hồi nhẹ nhàng + treo sau đa liên kết 5 điểm kiểm soát đa hướng.",
+      "Kiểm soát mô-men quay chủ động hạn chế thiếu lái/thừa lái.",
+      "AWD thông minh tự động điều chỉnh phân bổ lực kéo trước/sau theo thời gian thực: tối đa công suất khi tăng tốc/leo dốc, tối ưu năng lượng khi chạy ổn định."
+    ],
+    "script": "Cân bằng xuất sắc giữa sự êm ái qua gờ và ổn định khi vào cua, mạnh mẽ khi muốn trải nghiệm, tiết kiệm khi cần tối ưu.",
+    "note": ""
+  },
+  {
+    "code": "V23-COMF-2",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.28",
+    "title": "Pin, quãng đường WLTC & sạc nhanh (AWD vs 2WD)",
+    "summary": "Pin 80.16 kWh (AWD) / 59.93 kWh (2WD); quãng đường 501 km / 401 km (WLTC); sạc nhanh 20%–80% trong 25 phút.",
+    "bullets": [
+      "Bản AWD: Dung lượng pin 80.16 kWh | Quãng đường WLTC 501 km | Tăng tốc 0–100 km/h: 4.5s.",
+      "Bản 2WD: Dung lượng pin 59.93 kWh | Quãng đường WLTC 401 km | Tăng tốc 0–100 km/h: 7.1s.",
+      "So sánh dung lượng pin: BYD ATTO3 (49.92 / 60.48 kWh), Proton e.MAS 7 (49.52 / 60.22 kWh).",
+      "Sạc nhanh: 20%–80% chỉ trong 25 phút (bằng thời gian một bữa ăn)."
+    ],
+    "script": "Bộ pin dung lượng lớn kết hợp sạc nhanh 25 phút xóa tan nỗi lo quãng đường khi đi phố lẫn dã ngoại.",
+    "note": ""
+  },
+  {
+    "code": "V23-COMF-3",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.29",
+    "title": "Khả năng vượt địa hình vượt trội (So sánh Jimny & ID3)",
+    "summary": "Góc tiếp cận 43°, góc thoát 41°, khoảng sáng gầm 210 mm, chiều dài cơ sở 2735 mm.",
+    "bullets": [
+      "V23: Góc tiếp cận 43° | Góc thoát 41° | Khoảng sáng gầm 210 mm.",
+      "Suzuki Jimny: Góc tiếp cận 37° | Góc thoát 49° | Khoảng sáng gầm 210 mm.",
+      "VW ID3: Góc tiếp cận 16° | Góc thoát 19°."
+    ],
+    "script": "Thân xe gọn, dáng đứng, bánh xe đặt sát bốn góc giúp cân bằng hoàn hảo giữa vận hành địa hình và sự thoải mái cabin.",
+    "note": ""
+  },
+  {
+    "code": "V23-SAFE",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.30–31",
+    "title": "An toàn thân xe (70% thép cường độ cao) & An toàn pin",
+    "summary": "Thép cường độ cao chiếm 70% thân xe; lớp giáp bảo vệ pin dày 10 mm chịu va đập 400 J và lực nén 3.3 tấn.",
+    "bullets": [
+      "Thân xe độ cứng cao, tích hợp thép dập nóng và pin chống biến dạng.",
+      "Tỷ lệ lỗi cell pin: cấp độ PPB (phần tỷ) – thấp nhất trong ngành.",
+      "Lớp bảo vệ pin bằng thép cường độ cao dày 10 mm: chịu va đập đá văng 400 J và lực nén thẳng đứng 3.3 tấn từ đầu nén hình cầu."
+    ],
+    "script": "An toàn được đảm bảo từ cấp độ cell pin đến lớp giáp bảo vệ dưới gầm khi vượt đường đá gồ ghề.",
+    "note": ""
+  },
+  {
+    "code": "V23-STORE",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.32–33",
+    "title": "Thiết kế chứa đồ & Không gian đa năng",
+    "summary": "Hộc tỳ tay 4.4L, hộp chứa đồ dưới ghế, túi lưới trên cả 4 cửa và khả năng gập ghế tạo 'phòng ngủ master' di động.",
+    "bullets": [
+      "Hộc tỳ tay dung tích 4.4L, hộp chứa đồ dưới hàng ghế sau, hộc đựng găng tay.",
+      "Túi lưới chứa đồ trên cả bốn cửa phối màu đen – vàng cá tính.",
+      "Ghế trước và sau gập phẳng hoàn toàn phục vụ nghỉ ngơi cắm trại."
+    ],
+    "script": "Từ 'bậc thầy cất đồ ẩn' khi đi trong phố đến 'rương báu không gian' khi cắm trại off-road.",
+    "note": ""
+  },
+  {
+    "code": "V23-ADAS",
+    "model": "iCAUR V23",
+    "group": "03. Tiện nghi – Vận hành & An toàn",
+    "page": "V23 PDF tr.34–36",
+    "title": "9 tính năng ADAS, 13 tính năng an toàn tiêu chuẩn, BSD & AVM 360°",
+    "summary": "Trang bị 9 tính năng ADAS, 13 tính năng an toàn tiêu chuẩn, cảnh báo điểm mù BSD (3–5 m) và camera toàn cảnh 360° + gầm xe 180°.",
+    "bullets": [
+      "13 tính năng an toàn tiêu chuẩn: ABS, EBD, BAS, BOS, ESP, phanh tích hợp ONE BOX, EBA, TCS, HAC, HDC, TPMS, khóa cửa trung tâm, tự động mở khóa khi tắt máy/va chạm.",
+      "9 tính năng ADAS: RSC, LDW, BSD, FCW, RCTA, DOW, RCW, Cruise Control, nhắc nhở giới hạn tốc độ.",
+      "Phần cứng: Camera trước 800W (8MP), 4 camera toàn cảnh 3MP, 5 radar sóng milimet, 12 cảm biến siêu âm.",
+      "BSD: giám sát khu vực 3–5 m bên hông và phía sau xe theo thời gian thực.",
+      "AVM: toàn cảnh 360° + hình ảnh gầm xe trong suốt 180°, tự động bật/tắt theo góc lái và tốc độ."
+    ],
+    "script": "Hỗ trợ an toàn tối đa trong giờ cao điểm (xe máy len lỏi điểm mù) cũng như khi leo dốc, đường núi gồ ghề, đường ổ gà.",
+    "note": ""
+  },
+  {
+    "code": "V23-FUN",
+    "model": "iCAUR V23",
+    "group": "04. Thú vị – Giải trí & Dã ngoại",
+    "page": "V23 PDF tr.38–41",
+    "title": "Chip 8155, màn hình 15.4\" 2.5K, V2L 6kW & Đa tình huống",
+    "summary": "Khoang lái thông minh với chip 8155 (7nm, 8 nhân, 8 TOPS), màn hình 15.4\" 2.5K và xả điện ra ngoài V2L 6kW (220V).",
+    "bullets": [
+      "Chip 8155: tiến trình 7nm, 8 nhân, sức mạnh xử lý đến 8 TOPS, tuổi thọ thiết kế 15 năm.",
+      "Màn hình trung tâm 15.4 inch 2.5K: hỗ trợ Apple CarPlay, cập nhật OTA, kết nối Nintendo Switch chơi game khi đỗ xe.",
+      "Xả điện ra ngoài V2L 220V công suất cao 6kW: sạc flycam, loa công suất lớn, đèn cắm trại.",
+      "Tư thế cao, độ cứng xoắn thân xe cao, góc tiếp cận và thoát lớn giúp vững vàng trên mọi địa hình."
+    ],
+    "script": "Khi đỗ xe, V23 lập tức biến thành rạp chiếu phim riêng, phòng chơi game và trạm sạc di động giữa thiên nhiên.",
+    "note": ""
+  },
+  {
+    "code": "V27-01",
+    "model": "iCAUR V27",
+    "group": "01. Thị trường & Khách hàng",
+    "page": "V27 PDF tr.2–6",
+    "title": "Cơ hội thị trường, Chân dung khách hàng & Tình huống sử dụng",
+    "summary": "Tham chiếu hình mẫu Ralph Lauren (lợi nhuận tăng gần 200% trong 5 năm) – hệ sinh thái phong cách sống và thẩm mỹ bền vững.",
+    "bullets": [
+      "Người dùng SUV hình hộp coi trọng: Thẩm mỹ & Gu thưởng thức | Thân thiện môi trường | Sống chất lượng & Khám phá ngoài trời.",
+      "Chân dung: Người định hình gu kinh điển | Nhà khám phá đô thị | Lữ khách thiên nhiên.",
+      "Nhu cầu: Tiện nghi & chất lượng đô thị, phong cách thiết kế độc đáo, khả năng vận hành ngoài trời.",
+      "Tình huống sử dụng: Cuộc sống đô thị chất lượng | Độ xe & Kết nối cộng đồng | Du lịch & Khám phá | Dã ngoại cùng gia đình."
+    ],
+    "script": "Giới tinh hoa đô thị 30–50 tuổi, đã lập gia đình và có con; trân trọng gu kinh điển nhưng cởi mở với công nghệ.",
+    "note": "Classic Never Fades – iCAUR® 2026."
+  },
+  {
+    "code": "V27-PYRAMID",
+    "model": "iCAUR V27",
+    "group": "02. Điểm bán hàng – Thiết kế kinh điển",
+    "page": "V27 PDF tr.8",
+    "title": "Kim tự tháp sản phẩm iCAUR V27 (EREV)",
+    "summary": "Định vị: SUV điện mở rộng phạm vi hoạt động (EREV) toàn năng.",
+    "bullets": [
+      "USP chính: Thiết kế kinh điển | Khoang lái công nghệ | Rộng rãi & Tiện nghi | Chất lượng tin cậy, tận hưởng tối đa | Mở rộng hệ sinh thái toàn diện | Khám phá toàn diện.",
+      "Công nghệ trụ cột: Hệ thống mở rộng phạm vi hoạt động Golden | i-AWD dẫn động 4 bánh điện thông minh | Bảo vệ an toàn chuẩn 5 sao."
+    ],
+    "script": "V27 cân bằng hoàn hảo giữa thiết kế hoài cổ mạnh mẽ và trải nghiệm năng lượng mới cao cấp.",
+    "note": ""
+  },
+  {
+    "code": "V27-EXT",
+    "model": "iCAUR V27",
+    "group": "02. Điểm bán hàng – Thiết kế kinh điển",
+    "page": "V27 PDF tr.10–13",
+    "title": "Ngoại thất, Kích thước & So sánh (Defender / Prado)",
+    "summary": "Dài 5045 mm (lốp dự phòng) / 4899 mm (hộp đồ) × Rộng 1976 mm × Cao 1894 mm; chiều dài cơ sở 2900 mm.",
+    "bullets": [
+      "V27: Dài 5045 mm | Rộng 1976 mm | Cao 1894 mm | Cơ sở 2900 mm | Vệt bánh trước 1668 mm / sau 1673 mm.",
+      "So sánh Defender: 5018 × 2008 × 1967 mm.",
+      "So sánh LC Prado: 4930 × 1980 × 1935 mm.",
+      "Tỷ lệ rộng/cao 1:1 biểu tượng; cửa kính lớn, viền kính thấp, bậc nhôm cố định, mâm 19/21 inch, cửa hậu mở ngang."
+    ],
+    "script": "Dài hơn 5 mét, rộng gần 2 mét, cơ sở 2.9 mét mang lại dáng đứng uy nghi và không gian nội thất vượt trội.",
+    "note": ""
+  },
+  {
+    "code": "V27-LIGHT",
+    "model": "iCAUR V27",
+    "group": "02. Điểm bán hàng – Thiết kế kinh điển",
+    "page": "V27 PDF tr.14–16",
+    "title": "Bề mặt lõm, Đèn pha Osram Starlight & 06 màu ngoại thất",
+    "summary": "Đèn pha LED Osram (chiếu gần 118 m, chiếu xa 175 m, rộng 32.9 m) và 06 màu sơn ngoại thất.",
+    "bullets": [
+      "Thiết kế bề mặt lõm lấy cảm hứng từ 'chiếc thìa lướt qua kem', giúp giảm lực cản và tăng ổn định.",
+      "Đèn pha vòng Starlight (nguồn sáng Osram): chiếu gần 118 m, chiếu xa 175 m, độ rộng tối đa 32.9 m; tự động chuyển pha/cốt.",
+      "06 màu ngoại thất: Nâu lạc đà | Đen pha lê mới | Xám sứ | Trắng kaki | Xanh chiến thuật | Bạc ánh sao."
+    ],
+    "script": "Chiếu sáng LED toàn phần kết hợp xi-nhan tách rời dễ bảo dưỡng và đèn hậu đôi nhận diện tức thì.",
+    "note": ""
+  },
+  {
+    "code": "V27-CABIN",
+    "model": "iCAUR V27",
+    "group": "03. Điểm bán hàng – Khoang lái công nghệ",
+    "page": "V27 PDF tr.18–20",
+    "title": "Khoang cabin phong cách vũ trụ, Màu nội thất & Cụm trần Star Island",
+    "summary": "Chiều cao ghế hàng trước 350 mm, góc che khuất cột A 2.9°, nóc kính toàn cảnh kép chống UV 99.9% (chỉ bản AWD).",
+    "bullets": [
+      "Tỷ lệ cửa kính bên/chiều cao xe: 26.1% | Tổng tầm nhìn ngang: 54.8° | Góc che khuất cột A: 2.9°.",
+      "Màu nội thất: Nâu – Đen sang trọng tinh tế.",
+      "Nóc kính toàn cảnh kép: mỗi tấm dài 1.4 m, tổng diện tích 1.148 m², truyền sáng 2%, chống tia UV 99.9%.",
+      "Cụm trần Star Island tích hợp đèn trần và đèn khoang hành lý, bao quanh bởi dải đèn viền Starlight Ring dài 3 mét."
+    ],
+    "script": "Bước vào phi thuyền, trải nghiệm cảm giác độc đáo như trôi giữa vũ trụ với khoảng sáng tự nhiên dồi dào.",
+    "note": "Lưu ý: Nóc kính toàn cảnh kép và dải đèn viền Starlight Ring chỉ có trên bản AWD; bản 2WD dùng nóc cứng."
+  },
+  {
+    "code": "V27-HW",
+    "model": "iCAUR V27",
+    "group": "03. Điểm bán hàng – Khoang lái công nghệ",
+    "page": "V27 PDF tr.21–25",
+    "title": "Phần cứng khoang lái (15.4\", 8155), HMI 3D, Sạc 50W & App điều khiển từ xa",
+    "summary": "Đồng hồ HD 8.88\", màn hình trung tâm HD 15.4\" 2.5K, chip Qualcomm 8155 (12G/128G), sạc không dây 50W, HMI 3D engine LOTUS Eletre.",
+    "bullets": [
+      "Cụm đồng hồ HD 8.88\": 1920×480, tương phản 1200:1, độ sáng 800 nits.",
+      "Màn hình cảm ứng trung tâm 15.4\": 2.5K chuẩn Retina, độ sáng tối đa 750 nits, tỷ lệ 16:9, dày ≤15 mm.",
+      "Chip Qualcomm 8155: 12G RAM, bộ nhớ 128G, khởi động 2–3s, phản hồi giọng nói 2.5s, 4G/OTA.",
+      "Sạc không dây: tiêu chuẩn 5W/15W + sạc nhanh 50W (Huawei, Xiaomi, OPPO, Honor, VIVO); hỗ trợ Apple CarPlay / Android Auto.",
+      "Điều khiển từ xa qua điện thoại: khóa/mở khóa, hé kính, hẹn giờ sạc, điều hòa trước, kiểm tra pin/áp suất 4 lốp.",
+      "Con lăn tùy chỉnh: nhấn nhanh (khóa kính/chụp ảnh/đỗ xe tự động), lăn tiến/lùi (chỉnh ghế phụ/độ sáng màn hình)."
+    ],
+    "script": "Kết hợp hoàn hảo giữa màn hình công nghệ mượt mà không độ trễ và nút bấm/núm xoay vật lý tiện lợi ngay trong tầm tay.",
+    "note": "Lưu ý: Chỉ các thị trường có trang bị kết nối mạng mới hỗ trợ dịch vụ kết nối, điều khiển từ xa và cập nhật OTA."
+  },
+  {
+    "code": "V27-SPACE",
+    "model": "iCAUR V27",
+    "group": "04. Điểm bán hàng – Rộng rãi & Tiện nghi",
+    "page": "V27 PDF tr.26–30",
+    "title": "Không gian hành khách, Giường 2m, Khoang hành lý & 40 hộc chứa đồ",
+    "summary": "Khoảng để chân hàng sau 950 mm, sàn đến trần 1357 mm, gập ghế thành giường 2m (khi thêm nệm), cốp 715–1,818 L + 40 L.",
+    "bullets": [
+      "Khoảng trần hàng trước 1110 mm | Chiều cao sàn–trần 1357 mm | Khoảng để chân hàng sau 950 mm.",
+      "Hiệu suất không gian V27: trục X 63.2% | trục Y 82.5% | trục Z 60.2% (so với Defender: X 61.8%, Y 78.9%, Z 55.8%).",
+      "Gập hàng ghế sau tạo không gian 2.15 m × 1.05 m × 1.35 m (thêm nệm thành giường dài 2 m).",
+      "Khoang hành lý: 715 L (dựng ghế) đến 1,818 L (gập ghế) + 40 L ngăn dưới tấm ngăn; cửa hậu có hít điện (soft-close).",
+      "40 hộc chứa đồ khắp cabin, hộc găng tay 2 tầng, 2 hộc điện thoại lót da lộn, cổng gắn PAD lưng ghế trước."
+    ],
+    "script": "Khoang hành khách lớn nhất phân khúc – ngôi nhà tiện nghi di động đáp ứng mọi chuyến du lịch gia đình.",
+    "note": "Giường 2m khi thêm nệm rời."
+  },
+  {
+    "code": "V27-LUX",
+    "model": "iCAUR V27",
+    "group": "04. Điểm bán hàng – Rộng rãi & Tiện nghi",
+    "page": "V27 PDF tr.31–34",
+    "title": "Ghế ngồi êm ái, 2.6 m² bọc mềm, Đèn viền 5.39 m & 15 loa",
+    "summary": "Ghế da PVC chỉnh điện có thông gió hút, 2.6 m² bọc mềm, đèn viền nội thất 5.39 m và âm thanh Pioneer 15 loa.",
+    "bullets": [
+      "Ghế lái chỉnh điện 6 hướng (nhớ vị trí, tự lùi khi ra/vào), ghế phụ 4 hướng; có thông gió dạng hút; lưng ghế sau ngả 28°.",
+      "2.6 m² bọc mềm nội thất (da lộn PU + PVC, vô-lăng da microfiber mềm khâu tay chỉ kép).",
+      "Đèn viền nội thất dài 5.39 m (tiêu chuẩn mọi phiên bản): 8 vị trí, điều khiển 3 vùng độc lập, 5 mức sáng (20%–100%), 5 chế độ.",
+      "Tiện nghi 5 giác quan: điều hòa tự động 2 vùng, lọc PM2.5, hộc tỳ tay sưởi/làm mát, 15 loa Pioneer + cách âm NVH, kính riêng tư sau."
+    ],
+    "script": "Trải nghiệm cabin cao cấp cho cả năm giác quan trên mọi hành trình dài.",
+    "note": "Lưu ý: Phiên bản Trung Đông không có sưởi ghế."
+  },
+  {
+    "code": "V27-ECO",
+    "model": "iCAUR V27",
+    "group": "05. Điểm bán hàng – Hệ sinh thái & Độ xe",
+    "page": "V27 PDF tr.35–43",
+    "title": "Móc kéo RV 13 chân, Chế độ ngủ trưa/cắm trại & Điểm kết nối mở rộng",
+    "summary": "Móc kéo RV tiêu chuẩn (giắc 13 chân ISO 11446), chế độ ngủ trưa/cắm trại/chào mừng/rửa xe, cùng hàng chục điểm chờ độ xe chính hãng.",
+    "bullets": [
+      "Móc kéo phía sau tích hợp nhà máy: giắc điện 13 chân chuẩn ISO 11446 ('hệ JAEGER'), khả năng kéo 1.6 tấn.",
+      "Chế độ ngủ trưa (tiếng ồn trắng: Im lặng, Sóng biển, Mùa mưa, Rừng), Chế độ cắm trại (tắt bộ mở rộng để tránh ồn), Chế độ tiết kiệm điện khi rời xe, Chế độ chào mừng, Chế độ rửa xe.",
+      "Điểm chờ thân xe: ốp gạt mưa phải, ốp vòm bánh xe, cản trước (8 chi tiết ốp DIY), giá nóc (6 lỗ ren M8).",
+      "Điểm chờ nội thất: 2 đầu & giữa táp-lô, dưới bệ trung tâm, ray Star Island, công tắc AUX trần, cổng gắn PAD lưng ghế, lưới kim loại khoang hành lý, bàn gập cửa hậu.",
+      "Nhóm phụ kiện chính hãng: ghế trẻ em, tủ lạnh, trụ sạc, nệm hơi, đèn pin, loa Bluetooth, thang bên, lều/bạt..."
+    ],
+    "script": "Độ xe tiện lợi và an toàn mà không cần khoan cắt kết cấu hay cắt dây điện.",
+    "note": "Chưa có bảng giá chi tiết từng phụ kiện trong tài liệu V27 PDF."
+  },
+  {
+    "code": "V27-GOLDEN",
+    "model": "iCAUR V27",
+    "group": "06. Điểm bán hàng – Golden EREV & i-AWD",
+    "page": "V27 PDF tr.45–49",
+    "title": "Hệ thống Golden EREV, Động cơ 45.7%, Truyền động & Pin CATL LFP",
+    "summary": "Động cơ hybrid 100 kW (hiệu suất nhiệt 45.7%, 3.71 kWh/L), pin CATL LFP 34.31 kWh, thuần điện 155 km, tổng hợp 1,000 km (NEDC).",
+    "bullets": [
+      "Động cơ chuyên dụng hybrid thế hệ 5: hiệu suất nhiệt 45.7%, nặng 106 kg, độ ồn NVH <61 dB, công suất 100 kW, chuyển đổi 3.71 kWh/L.",
+      "Tiêu hao nhiên liệu khi hết pin: 2WD 6.5 L/100 km | 4WD 6.9 L/100 km.",
+      "Cụm 7 trong 1 cầu trước (bản AWD): mô-tơ không đồng bộ cảm ứng 150 kW, nặng <46 kg.",
+      "Mô-tơ cầu sau P4 tích hợp 10 trong 1: 185 kW / 300 N·m.",
+      "Hiệu năng tổng: 335 kW | 505 N·m | 0–100 km/h trong 6s (ngang Porsche Cayenne 3.0T) | mô-men xoắn tại bánh 6,000 N·m | leo dốc tối đa 60%.",
+      "Pin CATL LFP 34.31 kWh: mật độ 165 Wh/kg, sạc nhanh 2.7C (20–80% trong 30 phút), xả đỉnh 8C, thuần điện 155 km, tổng hợp 1,000 km."
+    ],
+    "script": "Mỗi lít nhiên liệu chuyển hóa thành 3.71 kWh điện – tương đương khoảng 20 km/lít; đầy bình đầy pin đi xuyên suốt 1,000 km không lo hết điện.",
+    "note": "Toàn bộ số liệu quãng đường trong tài liệu V27 theo chu trình thử NEDC."
+  },
+  {
+    "code": "V27-ENERGY",
+    "model": "iCAUR V27",
+    "group": "06. Điểm bán hàng – Golden EREV & i-AWD",
+    "page": "V27 PDF tr.50",
+    "title": "Chiến lược giữ điện & 5 chế độ năng lượng",
+    "summary": "Chiến lược giữ điện riêng cho hơn 10 tình huống (nhiệt độ cao/thấp, vùng cao, đường đèo, lội nước, bùn lầy, sa mạc...).",
+    "bullets": [
+      "Thuần điện bắt buộc (ngưỡng kích hoạt 8%): luôn vận hành như xe thuần điện.",
+      "Ưu tiên điện (15%): phù hợp sạc tại nhà thuận tiện, thích lái thuần điện.",
+      "Hybrid (tốc độ thấp 15% / tốc độ cao 30%): cân bằng tiêu hao xăng, điện và độ êm NVH.",
+      "Ưu tiên nhiên liệu (SOC hiện tại +1.5%, tối thiểu 15%): giữ điện hoặc chạy hành trình dài.",
+      "Sạc bắt buộc (80%): nạp nhanh đáp ứng nhu cầu công suất cao khi off-road / không có trụ sạc."
+    ],
+    "script": "Một chiếc V27 đáp ứng mọi nhu cầu từ đi phố tiết kiệm đến off-road dồi dào năng lượng.",
+    "note": ""
+  },
+  {
+    "code": "V27-IAWD",
+    "model": "iCAUR V27",
+    "group": "06. Điểm bán hàng – Golden EREV & i-AWD",
+    "page": "V27 PDF tr.51–54",
+    "title": "i-AWD, 8+X chế độ lái & 3 chế độ tình huống đặc biệt",
+    "summary": "Phân bổ mô-men xoắn thông minh, 8+X chế độ lái, 3 chế độ đặc biệt và khung gầm điện tử dTCS + TCS.",
+    "bullets": [
+      "8+X chế độ lái: Đường phố (Eco, Comfort, Sport, Cá nhân hóa) | Off-road (Đường xốp/sỏi, Đường trơn, Đường gồ ghề, Đường bùn) + Chế độ X mọi địa hình.",
+      "3 chế độ đặc biệt: Quay đầu tại chỗ (xoay quanh trục), Bò chậm tốc độ thấp (kiểm soát hành trình off-road 3–12 km/h), Chế độ lội nước (tắt động cơ, đóng cửa lấy gió tươi).",
+      "Khung gầm thông minh: Chống trượt kép dTCS + TCS, giảm chấn thông minh, dừng xe êm ái CST, điều khiển eABS phân tán."
+    ],
+    "script": "Không cần chỉnh tay phức tạp, hệ thống tự động tính toán độ bám từng bánh để vượt mọi địa hình an toàn.",
+    "note": "Lưu ý: Thời điểm áp dụng phần mềm tại Việt Nam theo thông báo của hãng."
+  },
+  {
+    "code": "V27-CHASSIS",
+    "model": "iCAUR V27",
+    "group": "06. Điểm bán hàng – Golden EREV & i-AWD",
+    "page": "V27 PDF tr.55–57",
+    "title": "Khả năng lội nước 600 mm, Treo tay đòn chữ H & 3 chế độ lái",
+    "summary": "Sáng gầm 224 mm, lội nước 600 mm, góc tiếp cận 24°, thoát 23°, treo tay đòn chữ H nhôm đúc rỗng cùng nguồn công nghệ Land Rover.",
+    "bullets": [
+      "Khoảng sáng gầm không tải: 224 mm | Độ sâu lội nước tối đa: 600 mm (mô-tơ trước/sau có ống thông hơi kéo dài).",
+      "Góc tiếp cận: 24° | Góc thoát: 23° | Góc vượt đỉnh dốc: 18°.",
+      "Treo trước MacPherson + treo sau tay đòn chữ H nhôm đúc rỗng (giảm 30% trọng lượng, giảm 5.06 kg khối lượng không được treo).",
+      "Bạc lót thủy lực đường kính 72 mm: giảm 30% rung động từ mặt đường.",
+      "3 chế độ trợ lực lái điện: Standard (Tiêu chuẩn), Comfort (Thoải mái), Sport (Thể thao)."
+    ],
+    "script": "Phát triển cùng nguồn công nghệ với Land Rover Defender / Evoque, cân bằng tuyệt vời giữa off-road và êm ái đô thị.",
+    "note": ""
+  },
+  {
+    "code": "V27-SAFE",
+    "model": "iCAUR V27",
+    "group": "07. Điểm bán hàng – An toàn 5 sao & ADAS L2",
+    "page": "V27 PDF tr.58–64",
+    "title": "Thân xe an toàn 5 sao, 7 túi khí, ADAS L2 (APA) & An toàn pin CATL",
+    "summary": "76.53% thép cường độ cao + hợp kim nhôm, độ cứng xoắn 32,186 N·m/deg, 7 túi khí, 20 cảm biến ADAS L2 và bộ pin vượt xa tiêu chuẩn quốc gia.",
+    "bullets": [
+      "Kết cấu lồng 11 ngang × 11 dọc: 76.53% thép cường độ cao + hợp kim nhôm, 39 vị trí thép dập nóng, nóc chịu nén tĩnh 10 tấn.",
+      "Độ cứng xoắn: 32,186 N·m/deg (so với T2: 32,000 | Defender: 25,000–30,000 | Highlander: 20,900 | Prado: 18,000–20,000).",
+      "7 túi khí (có túi khí trung tâm phía xa – độc quyền phân khúc).",
+      "ADAS L2 (20 cảm biến: camera trước 8MP, 4 camera 3MP, 3 radar 77GHz, 12 cảm biến siêu âm): 13 tính năng an toàn tiêu chuẩn + 16 tính năng ADAS + đỗ xe tự động APA (bản AWD).",
+      "Thử nghiệm pin CATL LFP: Cháy 190s (1.6x) | Rơi 4.9 m (4.9x) | Ngâm nước 48h (196x) | Chống ăn mòn 720h (5x) | Va chạm 70g (2.5x) | Va đập gầm 150J."
+    ],
+    "script": "Từ khung lồng thép cường độ cao đến bộ pin vượt chuẩn ngâm nước 48 giờ, V27 bảo vệ trọn vẹn cả gia đình.",
+    "note": ""
+  },
+  {
+    "code": "V27-MSG",
+    "model": "iCAUR V27",
+    "group": "08. Thông điệp tư vấn theo tình huống",
+    "page": "V27 PDF tr.66–73",
+    "title": "Thông điệp tư vấn đô thị, ngoài trời & độ xe cá nhân hóa",
+    "summary": "“Xăng hay điện – không lo lắng; phố thị hay hoang dã – một xe, hai thế giới – tận hưởng cuộc sống; hệ sinh thái chính hãng – thêm an tâm.”",
+    "bullets": [
+      "Di chuyển đô thị I: Sạc nhanh 30%–80% (30 phút), thuần điện 155 km, hết pin 6.5–6.9 L/100 km.",
+      "Di chuyển đô thị II: 0–100 km/h trong 6s, bạc lót thủy lực + tay đòn chữ H, ADAS L2.",
+      "Di chuyển đô thị III: Màn hình 15.4\", âm thanh Pioneer 15 loa + loa siêu trầm (bản AWD), cabin yên tĩnh, trợ lý giọng nói ngoại tuyến tiếng Việt/Anh/Trung.",
+      "Ngoài trời I: Xả điện V2L 6 kW, móc kéo tích hợp, giường cắm trại 2m (gập 2.15m), cao đứng 1.35m, chế độ cắm trại & ngủ trưa.",
+      "Ngoài trời II: Quãng đường tổng hợp 1,000 km, hiệu suất 3.71 kWh/L.",
+      "Ngoài trời III: i-AWD, sáng gầm 224 mm, độ cứng xoắn 32,186 N·m/deg, lội nước 600 mm.",
+      "Độ xe cá nhân hóa: Hàng chục điểm kết nối mở rộng lắp sẵn từ nhà máy, phụ kiện chính hãng."
+    ],
+    "script": "Chọn đúng thông điệp theo nhu cầu thực tế của khách: tiết kiệm đô thị, thoải mái gia đình hay khám phá ngoài trời.",
+    "note": ""
+  }
+];
+
+const list = document.getElementById('list');
+const detail = document.getElementById('detail');
+const q = document.getElementById('q');
+const countLbl = document.getElementById('count-lbl');
+let modelFilter = 'all', current = 0, visible = [];
+
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function isMobile(){
+  return window.matchMedia('(max-width:820px)').matches;
+}
+
+function copyText(txt, btn){
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Đã copy prompt';
+    setTimeout(() => btn.textContent = old, 1600);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+
+function fallbackCopy(txt, cb){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, txt.length);
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+function renderList(){
+  const term = q.value.trim().toLowerCase();
+  visible = DATA.map((d,i)=>i).filter(i => {
+    const d = DATA[i];
+    if (modelFilter !== 'all' && d.model !== modelFilter) return false;
+    if (!term) return true;
+    const blob = [d.code, d.model, d.group, d.title, d.summary, d.script, d.note, ...(d.bullets||[])].join(' ').toLowerCase();
+    return blob.includes(term);
+  });
+  countLbl.textContent = `${visible.length} mục`;
+  list.innerHTML = visible.map(i => {
+    const d = DATA[i];
+    const mcls = d.model === 'iCAUR V23' ? 'v23' : 'v27';
+    const shortM = d.model === 'iCAUR V23' ? 'V23' : 'V27';
+    return `<li data-i="${i}" class="${i===current?'active':''}">
+      <div class="code"><span>${esc(d.code)}</span><span class="mtag ${mcls}">${shortM}</span></div>
+      <div class="name">${esc(d.title)}<span class="grp">${esc(d.group)}</span></div>
+    </li>`;
+  }).join('') || '<li style="cursor:default"><div class="name">Không tìm thấy mục phù hợp.</div></li>';
+}
+
+function show(i, openMobile=false){
+  current = i;
+  const d = DATA[i];
+  const mcls = d.model === 'iCAUR V23' ? 'v23' : 'v27';
+  const pos = visible.indexOf(i);
+  detail.innerHTML = `
+    <div class="mobile-back-bar">
+      <button class="back-btn" id="back-btn">← Danh sách</button>
+      <span class="pos-badge">${pos + 1} / ${visible.length}</span>
+    </div>
+    <div class="detail-scroll">
+      <div class="card">
+        <div class="top ${mcls}">
+          <div class="meta">
+            <span class="chip">${esc(d.model)}</span>
+            <span class="chip">MÃ: ${esc(d.code)}</span>
+            <span class="chip">📄 ${esc(d.page)}</span>
+          </div>
+          <h2>${esc(d.title)}</h2>
+        </div>
+        <div class="field">
+          <div class="label">Tóm tắt chính</div>
+          <div class="val">${esc(d.summary)}</div>
+        </div>
+        <div class="field">
+          <div class="label">Chi tiết nội dung &amp; thông số</div>
+          <div class="val"><ul>${(d.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div>
+        </div>
+        ${d.script ? `<div class="field">
+          <div class="label">Kịch bản / Gợi ý tư vấn</div>
+          <div class="script-box">${esc(d.script)}</div>
+        </div>` : ''}
+        ${d.note ? `<div class="field">
+          <div class="label">Lưu ý / Điều kiện áp dụng</div>
+          <div class="note-box">⚠ ${esc(d.note)}</div>
+        </div>` : ''}
+      </div>
+    </div>
+    <div class="nav">
+      <button id="prev" ${pos<=0?'disabled':''}>← Mục trước</button>
+      <button id="next" ${pos<0||pos>=visible.length-1?'disabled':''}>Mục sau →</button>
+      <button class="copy-btn" id="copy-btn">📋 Copy prompt hỏi Huyền Vũ đào tạo</button>
+    </div>`;
+
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  document.getElementById('back-btn').onclick = () => document.body.classList.remove('show-detail');
+  document.getElementById('copy-btn').onclick = (e) => {
+    const txt = `Đóng vai Huyền Vũ đào tạo, giải thích và cho mình 1 tình huống roleplay về mục ${d.code} – ${d.title} (${d.model}, ${d.page}).`;
+    copyText(txt, e.currentTarget);
+  };
+
+  if (openMobile && isMobile()) {
+    document.body.classList.add('show-detail');
+  }
+  renderList();
+  const scroller = detail.querySelector('.detail-scroll');
+  if (scroller) scroller.scrollTop = 0;
+  const el = list.querySelector(`li[data-i="${i}"]`);
+  if (el && !isMobile()) el.scrollIntoView({block:'nearest'});
+}
+
+function step(n){
+  if (!visible.length) return;
+  let pos = visible.indexOf(current);
+  pos = pos < 0 ? 0 : Math.min(Math.max(pos + n, 0), visible.length - 1);
+  show(visible[pos], isMobile());
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    modelFilter = btn.dataset.model;
+    document.body.classList.remove('show-detail');
+    renderList();
+    if (visible.length) show(visible[0], false);
+  };
+});
+
+list.addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) show(+li.dataset.i, true);
+});
+q.addEventListener('input', renderList);
+document.addEventListener('keydown', e => {
+  if (e.target === q) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+});
+
+renderList();
+show(0, false);
+</script>
+</body>
+</html>
